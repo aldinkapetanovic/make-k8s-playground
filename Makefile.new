@@ -1,0 +1,24 @@
+# 📡 Fetch OpenAPI spec & start Swagger UI, auto-open in browser
+k8s-swagger: ## Start Swagger UI and open in browser
+	@echo "📡 Fetching OpenAPI spec from Kubernetes..."
+	kubectl get --raw /openapi/v2 > $(K8S_OPENAPI)
+	@echo "🚀 Starting Swagger UI on port $(SWAGGER_PORT)..."
+	# Pokreni Swagger UI u detached modu
+	docker run -d --name swagger-ui \
+		-p $(SWAGGER_PORT):8080 \
+		-e SWAGGER_JSON=/data/$(K8S_OPENAPI) \
+		-v $(PWD):/data swaggerapi/swagger-ui
+	@echo "🌐 Opening Swagger UI in default browser..."
+	# Otvori browser u Linux/Mac/Windows
+	@{ \
+	if command -v xdg-open >/dev/null 2>&1; then \
+		xdg-open http://localhost:$(SWAGGER_PORT); \
+	elif command -v open >/dev/null 2>&1; then \
+		open http://localhost:$(SWAGGER_PORT); \
+	elif command -v start >/dev/null 2>&1; then \
+		start http://localhost:$(SWAGGER_PORT); \
+	else \
+		echo "⚠️ Could not detect browser command, open manually: http://localhost:$(SWAGGER_PORT)"; \
+	fi \
+	}
+
